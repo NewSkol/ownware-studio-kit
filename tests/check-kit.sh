@@ -24,7 +24,7 @@ ok "installed studio-kit is $got"
 
 echo "== installed"
 list="$(claude plugin list 2>/dev/null)"
-for p in studio-kit@ownware-studio cc-safety-net@cc-safety-net-dev hookify@claude-plugins-official; do
+for p in studio-kit@ownware-studio cc-safety-net@cc-marketplace hookify@claude-plugins-official; do
   echo "$list" | grep -q "$p" || fail "$p not installed"
   ok "$p installed"
 done

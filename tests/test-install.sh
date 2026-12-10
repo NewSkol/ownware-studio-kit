@@ -16,8 +16,8 @@ new_home() {
   cat > "$h/.local/bin/claude" <<'STUB'
 #!/bin/bash
 case "$*" in
-  "plugin marketplace list") echo "ownware-studio cc-safety-net-dev claude-plugins-official" ;;
-  "plugin list") echo "studio-kit@ownware-studio cc-safety-net@cc-safety-net-dev hookify@claude-plugins-official" ;;
+  "plugin marketplace list") echo "ownware-studio cc-marketplace claude-plugins-official" ;;
+  "plugin list") echo "studio-kit@ownware-studio cc-safety-net@cc-marketplace hookify@claude-plugins-official" ;;
 esac
 exit 0
 STUB

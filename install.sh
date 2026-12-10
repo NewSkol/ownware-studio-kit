@@ -26,7 +26,7 @@ command -v claude >/dev/null || fail "Claude Code is not installed"
 # Full HTTPS addresses on purpose: with "owner/repo" Claude Code may clone over SSH, which fails
 # on a new server that has no GitHub SSH key.
 THIRD_PARTY="
-https://github.com/kenryu42/cc-safety-net.git|cc-safety-net@cc-safety-net-dev
+https://github.com/kenryu42/cc-marketplace.git|cc-safety-net@cc-marketplace
 https://github.com/anthropics/claude-plugins-official.git|hookify@claude-plugins-official
 "
 
@@ -107,13 +107,22 @@ echo "$THIRD_PARTY" | while IFS='|' read -r source plugin; do
   fi
 done || exit 1
 
+# cc-safety-net's author retired its dev marketplace (cc-safety-net-dev) on 2026-12-08; its supported home is cc-marketplace.
+# Boxes from kit 0.2.0 have the old one: remove it once the new one is in, so a box is never without the guard.
+if claude plugin list 2>/dev/null | grep -q "cc-safety-net@cc-safety-net-dev"; then
+  run claude plugin uninstall cc-safety-net@cc-safety-net-dev >/dev/null 2>&1 || log "could not remove the old cc-safety-net copy; the new one is installed"
+fi
+if claude plugin marketplace list 2>/dev/null | grep -q "cc-safety-net-dev"; then
+  run claude plugin marketplace remove cc-safety-net-dev >/dev/null 2>&1 || log "could not remove the retired cc-safety-net-dev marketplace"
+fi
+
 # 5. Proof.
 if [ "$DRY_RUN" = 0 ]; then
   for src in "$KIT_DIR"/skills/*/; do
     [ -f "$HOME/.agents/skills/$(basename "$src")/SKILL.md" ] || fail "skill $(basename "$src") is not in ~/.agents/skills after install"
   done
   installed="$(claude plugin list 2>/dev/null)"
-  for p in studio-kit@ownware-studio cc-safety-net@cc-safety-net-dev hookify@claude-plugins-official; do
+  for p in studio-kit@ownware-studio cc-safety-net@cc-marketplace hookify@claude-plugins-official; do
     echo "$installed" | grep -q "$p" || fail "$p is not installed after install"
   done
   got="$(python3 -c "import json,os
